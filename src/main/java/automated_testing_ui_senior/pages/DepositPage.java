@@ -1,8 +1,11 @@
 package automated_testing_ui_senior.pages;
 
+import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
+import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.ex.ListSizeMismatch;
 
 import java.time.Duration;
 import java.util.regex.Pattern;
@@ -26,10 +29,23 @@ public class DepositPage extends BasePage<DepositPage> {
 
     public DepositPage checkPageIsOpened() {
         pageTitle.shouldBe(Condition.visible);
-        accountSelector.shouldBe(Condition.visible);
+        try {
+            waitForAccounts();
+        } catch (ListSizeMismatch missingAccounts) {
+            Selenide.refresh();
+            pageTitle.shouldBe(Condition.visible);
+            waitForAccounts();
+        }
         amountInput.shouldBe(Condition.visible);
         depositButton.shouldBe(Condition.visible);
         return this;
+    }
+
+    private void waitForAccounts() {
+        accountSelector.shouldBe(Condition.visible);
+        accountSelector
+                .findAll("option:not([value=''])")
+                .shouldHave(CollectionCondition.sizeGreaterThan(0), ACCOUNT_OPTIONS_TIMEOUT);
     }
 
     public DepositPage selectAccount(String accountNumber) {

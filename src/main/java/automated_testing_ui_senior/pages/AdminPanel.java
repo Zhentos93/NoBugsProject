@@ -51,13 +51,6 @@ public class AdminPanel extends BasePage<AdminPanel> {
         }
     }
 
-    public UserBage getUser(String username, String role) {
-        SelenideElement userElement = getUserElements()
-                .findBy(Condition.exactText(username + "\n" + role))
-                .shouldBe(Condition.visible);
-        return new UserBage(userElement);
-    }
-
     public AdminPanel checkUserIsAbsent(String username, String role) {
         getUserElements().findBy(Condition.exactText(username + "\n" + role)).shouldNotBe(Condition.exist);
         return this;
