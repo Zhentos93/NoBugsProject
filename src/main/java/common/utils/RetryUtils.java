@@ -9,8 +9,11 @@ public final class RetryUtils {
     }
 
     /**
-     * Repeats reading a value until it satisfies the condition.
-     * Exceptions from the action or condition are propagated without retrying.
+     * Принимаем на вход общего ретрая:
+     * 1) что повторяем
+     * 2) условие выхода
+     * 3) максимальное количество попыток
+     * 4) задержка между каждой попыткой
      */
     public static <T> T retry(
             Supplier<T> action,
