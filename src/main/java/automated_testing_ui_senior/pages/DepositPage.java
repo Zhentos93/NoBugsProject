@@ -4,9 +4,14 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 
+import java.time.Duration;
+import java.util.regex.Pattern;
+
 import static com.codeborne.selenide.Selenide.$;
 
 public class DepositPage extends BasePage<DepositPage> {
+    private static final Duration ACCOUNT_OPTIONS_TIMEOUT = Duration.ofSeconds(10);
+
     private final SelenideElement pageTitle = $(Selectors.byText("💰 Deposit Money"));
     private final SelenideElement accountSelector = $(Selectors.byClassName("account-selector"));
     private final SelenideElement amountInput = $(
@@ -28,7 +33,11 @@ public class DepositPage extends BasePage<DepositPage> {
     }
 
     public DepositPage selectAccount(String accountNumber) {
-        accountSelector.selectOptionContainingText(accountNumber);
+        SelenideElement accountOption = accountSelector
+                .findAll("option")
+                .findBy(Condition.matchText("^\\s*" + Pattern.quote(accountNumber) + "(?:\\s|$)"))
+                .shouldBe(Condition.exist, ACCOUNT_OPTIONS_TIMEOUT);
+        accountSelector.selectOptionByValue(accountOption.getValue());
         return this;
     }
 

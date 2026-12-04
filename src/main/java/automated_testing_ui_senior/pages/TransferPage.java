@@ -1,12 +1,16 @@
 package automated_testing_ui_senior.pages;
 
-import com.codeborne.selenide.Condition;
-import com.codeborne.selenide.Selectors;
-import com.codeborne.selenide.SelenideElement;
+import com.codeborne.selenide.*;
+import com.codeborne.selenide.ex.ListSizeMismatch;
+
+import java.time.Duration;
+import java.util.regex.Pattern;
 
 import static com.codeborne.selenide.Selenide.$;
 
 public class TransferPage extends BasePage<TransferPage> {
+    private static final Duration ACCOUNT_OPTIONS_TIMEOUT = Duration.ofSeconds(10);
+
     private final SelenideElement pageTitle = $(Selectors.byText("🔄 Make a Transfer"));
     private final SelenideElement newTransferButton = $(Selectors.byText("🆕 New Transfer"));
     private final SelenideElement accountSelector = $(Selectors.byClassName("account-selector"));
@@ -16,8 +20,9 @@ public class TransferPage extends BasePage<TransferPage> {
     private final SelenideElement recipientAccountInput = $(
             Selectors.byAttribute("placeholder", "Enter recipient account number")
     );
-    private final SelenideElement amountInput = $(Selectors.byAttribute(
-            "placeholder", "Enter amount"));
+    private final SelenideElement amountInput = $(
+            Selectors.byAttribute("placeholder", "Enter amount")
+    );
     private final SelenideElement confirmationCheckbox = $("#confirmCheck");
     private final SelenideElement sendTransferButton = $(Selectors.byText("🚀 Send Transfer"));
 
@@ -34,6 +39,14 @@ public class TransferPage extends BasePage<TransferPage> {
 
     public TransferPage startNewTransfer() {
         newTransferButton.click();
+        try {
+            waitForSenderAccounts();
+        } catch (ListSizeMismatch missingAccounts) {
+            Selenide.refresh();
+            checkPageIsOpened();
+            newTransferButton.click();
+            waitForSenderAccounts();
+        }
         accountSelector.shouldBe(Condition.visible);
         recipientNameInput.shouldBe(Condition.visible);
         recipientAccountInput.shouldBe(Condition.visible);
@@ -43,8 +56,19 @@ public class TransferPage extends BasePage<TransferPage> {
         return this;
     }
 
+    private void waitForSenderAccounts() {
+        accountSelector.shouldBe(Condition.visible);
+        accountSelector
+                .findAll("option:not([value=''])")
+                .shouldHave(CollectionCondition.sizeGreaterThan(0), ACCOUNT_OPTIONS_TIMEOUT);
+    }
+
     public TransferPage selectSenderAccount(String accountNumber) {
-        accountSelector.selectOptionContainingText(accountNumber);
+        SelenideElement accountOption = accountSelector
+                .findAll("option")
+                .findBy(Condition.matchText("^\\s*" + Pattern.quote(accountNumber) + "(?:\\s|$)"))
+                .shouldBe(Condition.exist, ACCOUNT_OPTIONS_TIMEOUT);
+        accountSelector.selectOptionByValue(accountOption.getValue());
         return this;
     }
 

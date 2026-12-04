@@ -1,0 +1,52 @@
+package common.utils;
+
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+public final class RetryUtils {
+    private RetryUtils() {
+    }
+
+    /**
+     * Repeats reading a value until it satisfies the condition.
+     * Exceptions from the action or condition are propagated without retrying.
+     */
+    public static <T> T retry(
+            Supplier<T> action,
+            Predicate<T> condition,
+            int maxAttempts,
+            long delayMillis) {
+        Objects.requireNonNull(action, "action");
+        Objects.requireNonNull(condition, "condition");
+        if (maxAttempts < 1) {
+            throw new IllegalArgumentException("maxAttempts must be positive");
+        }
+        if (delayMillis < 0) {
+            throw new IllegalArgumentException("delayMillis must not be negative");
+        }
+
+        T result = null;
+        for (int attempt = 0; attempt < maxAttempts; attempt++) {
+            result = action.get();
+            if (condition.test(result)) {
+                return result;
+            }
+
+            if (attempt + 1 < maxAttempts) {
+                try {
+                    Thread.sleep(delayMillis);
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Retry interrupted after attempt " + (attempt + 1), error);
+                }
+            }
+        }
+
+        throw new AssertionError(
+                "Condition was not satisfied after "
+                        + maxAttempts
+                        + " attempts; last result: "
+                        + result);
+    }
+}
