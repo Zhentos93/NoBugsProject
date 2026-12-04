@@ -3,9 +3,9 @@ package common.extensions;
 import automated_testing_api_senior.models.CreateUserRequest;
 import automated_testing_api_senior.requests.steps.AdminSteps;
 import automated_testing_ui_senior.pages.BasePage;
-import common.RepeatUtils;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
+import common.utils.RepeatUtils;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 

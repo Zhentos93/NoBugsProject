@@ -21,18 +21,22 @@ public class CreateUserSeniorTest extends BaseUiSeniorTest {
     public void adminCanCreateUserTest() {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
 
-        UserBage createdUserBage = new AdminPanel()
+        UserBage newUserBage = new AdminPanel()
                 .open()
                 .createUser(newUser.getUsername(), newUser.getPassword())
                 .checkAlertMessageAndAccept(BankAlert.USER_CREATED_SUCCESSFULLY.getMessage())
-                .getUser(newUser.getUsername(), newUser.getRole());
+                .findUserByUsername(newUser.getUsername());
 
-        assertThat(createdUserBage.getUsername()).isEqualTo(newUser.getUsername());
-        assertThat(createdUserBage.getRole()).isEqualTo(newUser.getRole());
+        assertThat(newUserBage)
+                .as("User card for '%s' should exist on Admin Panel", newUser.getUsername())
+                .isNotNull();
+        assertThat(newUserBage.getUsername()).isEqualTo(newUser.getUsername());
+        assertThat(newUserBage.getRole()).isEqualTo(newUser.getRole());
 
         CreateUserResponse createdUser = AdminSteps.getAllUsers().stream()
                 .filter(user -> user.getUsername().equals(newUser.getUsername()))
-                .findFirst().get();
+                .findFirst()
+                .get();
 
         ModelAssertions.assertThatModels(newUser, createdUser).match();
     }
