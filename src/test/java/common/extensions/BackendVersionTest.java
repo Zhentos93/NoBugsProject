@@ -1,5 +1,6 @@
 package common.extensions;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -45,17 +46,17 @@ class BackendVersionTest {
     void remoteAgentDoesNotQueryLocalDocker() {
         URI remote = URI.create("http://backend:4111");
         assertEquals("with_database", BackendVersion.resolve(
-                remote, "auto", "with_database", () -> fail())
+                remote, "auto", "with_database", Assertions::fail)
         );
         assertEquals("with_deletion", BackendVersion.resolve(
-                LOCAL, "provided", "with_deletion", () -> fail())
+                LOCAL, "provided", "with_deletion", Assertions::fail)
         );
         assertThrows(IllegalStateException.class, () -> BackendVersion.resolve(
-                remote, "auto", null, () -> fail())
+                remote, "auto", null, Assertions::fail)
         );
         assertThrows(
                 IllegalStateException.class,
-                () -> BackendVersion.resolve(LOCAL, "provided", "latest", () -> fail())
+                () -> BackendVersion.resolve(LOCAL, "provided", "latest", Assertions::fail)
         );
     }
 }

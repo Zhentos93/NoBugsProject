@@ -1,6 +1,7 @@
 package common.extensions;
 
 import common.annotations.APIVersion;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.extension.ConditionEvaluationResult;
 import org.junit.jupiter.api.extension.ExecutionCondition;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -9,7 +10,7 @@ import java.util.Arrays;
 
 public class APIVersionCondition implements ExecutionCondition {
     @Override
-    public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+    public @NonNull ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
         String version = context.getRoot().getStore(ExtensionContext.Namespace.create(APIVersionCondition.class))
                 .computeIfAbsent("backend.version", key -> BackendVersion.detect(), String.class);
         APIVersion annotation = context.getTestMethod()

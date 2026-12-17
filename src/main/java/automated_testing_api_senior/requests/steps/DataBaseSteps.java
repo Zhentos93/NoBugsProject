@@ -106,10 +106,6 @@ public final class DataBaseSteps {
         return select(Table.CUSTOMERS, ID, id).extractAs(UserDao.class);
     }
 
-    public static List<UserDao> getUsersByRole(String role) {
-        return select(Table.CUSTOMERS, ROLE, role).listAs(UserDao.class);
-    }
-
     public static AccountDao getAccountById(long id) {
         return StepLogger.log(
                 "Прочитать счёт " + id,
@@ -119,10 +115,6 @@ public final class DataBaseSteps {
 
     public static Optional<AccountDao> findAccount(long id) {
         return select(Table.ACCOUNTS, ID, id).optionalAs(AccountDao.class);
-    }
-
-    public static AccountDao getAccountByAccountNumber(String number) {
-        return select(Table.ACCOUNTS, ACCOUNT_NUMBER, number).extractAs(AccountDao.class);
     }
 
     public static List<AccountDao> getAccountsByCustomerId(long id) {
