@@ -1,5 +1,7 @@
 package automated_testing_api_senior.dao.comparison;
 
+import lombok.Getter;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
@@ -16,13 +18,13 @@ public class DaoComparisonConfigLoader {
             Properties props = new Properties();
             props.load(input);
             for (String key : props.stringPropertyNames()) {
-                String[] target = props.getProperty(key).split(":");
-                if (target.length != 2) {
-                    continue;
+                String[] target = props.getProperty(key).split(":", -1);
+                if (target.length != 2 || target[0].isBlank() || target[1].isBlank()) {
+                    throw new IllegalArgumentException("Некорректное правило " + key);
                 }
 
                 String daoClassName = target[0].trim();
-                List<String> fields = Arrays.asList(target[1].split(","));
+                List<String> fields = Arrays.asList(target[1].split(",", -1));
 
                 rules.put(key.trim(), new DaoComparisonRule(daoClassName, fields));
             }
@@ -36,6 +38,7 @@ public class DaoComparisonConfigLoader {
     }
 
     public static class DaoComparisonRule {
+        @Getter
         private final String daoClassSimpleName;
         private final Map<String, String> fieldMappings;
 
@@ -44,22 +47,18 @@ public class DaoComparisonConfigLoader {
             this.fieldMappings = new HashMap<>();
 
             for (String pair : fieldPairs) {
-                String[] parts = pair.split("=");
-                if (parts.length == 2) {
-                    fieldMappings.put(parts[0].trim(), parts[1].trim());
-                } else {
-                    // fallback: same field name if mapping not explicitly given
-                    fieldMappings.put(pair.trim(), pair.trim());
+                String[] parts = pair.split("=", -1);
+                String source = parts[0].trim();
+                String target = parts[parts.length - 1].trim();
+                if (parts.length > 2 || source.isBlank() || target.isBlank()
+                        || fieldMappings.putIfAbsent(source, target) != null) {
+                    throw new IllegalArgumentException("Некорректное сопоставление полей: " + pair);
                 }
             }
         }
 
-        public String getDaoClassSimpleName() {
-            return daoClassSimpleName;
-        }
-
         public Map<String, String> getFieldMappings() {
-            return fieldMappings;
+            return Map.copyOf(fieldMappings);
         }
     }
 }

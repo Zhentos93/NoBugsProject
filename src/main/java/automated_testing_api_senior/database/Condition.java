@@ -1,26 +1,25 @@
 package automated_testing_api_senior.database;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import automated_testing_api_senior.requests.steps.DataBaseSteps.Column;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class Condition {
-    private String column;
-    private Object value;
-    private String operator;
+public record Condition(Column column, Object value, Operator operator) {
+    public enum Operator {
+        EQUAL("="),
+        NOT_EQUAL("<>"),
+        LIKE("LIKE");
 
-    public static Condition equalTo(String column, Object value) {
-        return new Condition(column, value, "=");
+        private final String sql;
+
+        Operator(String sql) {
+            this.sql = sql;
+        }
     }
 
-    public static Condition notEqualTo(String column, Object value) {
-        return new Condition(column, value, "!=");
+    public static Condition equalTo(Column column, Object value) {
+        return new Condition(column, value, Operator.EQUAL);
     }
 
-    public static Condition like(String column, String value) {
-        return new Condition(column, value, "LIKE");
+    String sql() {
+        return column.sql() + " " + operator.sql + " ?";
     }
 }

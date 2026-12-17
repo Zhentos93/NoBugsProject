@@ -1,54 +1,52 @@
 package automated_testing_api_senior.dao.comparison;
 
-import java.lang.reflect.Field;
-import java.util.Map;
+import automated_testing_api_senior.dao.BaseDao;
+import automated_testing_api_senior.models.BaseDto;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.Set;
 
 public class DaoComparator {
+    private static final Set<String> FIELDS = Set.of("id", "username", "name", "role", "accountNumber", "balance");
+    private final DaoComparisonConfigLoader configLoader = new DaoComparisonConfigLoader(
+            "dao-comparison.properties"
+    );
 
-    private final DaoComparisonConfigLoader configLoader;
-
-    public DaoComparator() {
-        this.configLoader = new DaoComparisonConfigLoader("dao-comparison.properties");
+    public void compare(BaseDto dto, BaseDao dao) {
+        var rule = configLoader.getRuleFor(dto.getClass());
+        if (rule == null || !dao.getClass()
+                .getSimpleName()
+                .equals(rule.getDaoClassSimpleName()) || rule.getFieldMappings()
+                .isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Нет подходящего правила для " + dto.getClass() + " и " + dao.getClass());
+        }
+        rule.getFieldMappings().forEach((source, target) -> {
+                    Object expected = read(dto, source);
+                    Object actual = read(dao, target);
+                    boolean equal = actual instanceof BigDecimal amount && expected instanceof Number
+                            ? amount.compareTo(new BigDecimal(expected.toString())) == 0
+                            : Objects.equals(expected, actual);
+                    if (!equal) {
+                        throw new AssertionError("%s.%s = %s, %s.%s = %s".formatted(
+                                dto.getClass().getSimpleName(), source, expected,
+                                dao.getClass().getSimpleName(), target, actual
+                        ));
+                    }
+                });
     }
 
-    public void compare(Object apiResponse, Object dao) {
-        DaoComparisonConfigLoader.DaoComparisonRule rule = configLoader.getRuleFor(apiResponse.getClass());
-
-        if (rule == null) {
-            throw new RuntimeException("No comparison rule found for " + apiResponse.getClass().getSimpleName());
+    private Object read(Object model, String name) {
+        if (!FIELDS.contains(name)) {
+            throw new IllegalArgumentException("Недопустимое поле сравнения: " + name);
         }
-
-        Map<String, String> fieldMappings = rule.getFieldMappings();
-
-        for (Map.Entry<String, String> mapping : fieldMappings.entrySet()) {
-            String apiFieldName = mapping.getKey();
-            String daoFieldName = mapping.getValue();
-
-            Object apiValue = getFieldValue(apiResponse, apiFieldName);
-            Object daoValue = getFieldValue(dao, daoFieldName);
-
-            if (!Objects.equals(apiValue, daoValue)) {
-                throw new AssertionError(String.format(
-                        "Field mismatch for %s: API=%s, DAO=%s",
-                        apiFieldName, apiValue, daoValue
-                ));
-            }
-        }
-    }
-
-    private Object getFieldValue(Object obj, String fieldName) {
         try {
-            Field field = obj.getClass().getDeclaredField(fieldName);
+            var field = model.getClass().getDeclaredField(name);
             field.setAccessible(true);
-            return field.get(obj);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException("Failed to get field value: " + fieldName, e);
-        }
-    }
-
-    private static class Objects {
-        public static boolean equals(Object a, Object b) {
-            return (a == b) || (a != null && a.equals(b));
+            return field.get(model);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException("Проверьте поле " + name + " в " + model.getClass(), e);
         }
     }
 }

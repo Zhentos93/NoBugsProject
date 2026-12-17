@@ -7,8 +7,10 @@ import automated_testing_api_senior.requests.skelethon.requesters.CrudRequester;
 import automated_testing_api_senior.requests.steps.AdminSteps;
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
+import common.annotations.APIVersion;
 import org.junit.jupiter.api.Test;
 
+@APIVersion("with_deletion")
 public class CreateAccountSeniorTest extends BaseSeniorTest {
 
     @Test
