@@ -8,9 +8,19 @@ import automated_testing_ui_senior.pages.LoginPage;
 import automated_testing_ui_senior.pages.UserDashboard;
 import com.codeborne.selenide.Condition;
 import common.annotations.Browsers;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static com.codeborne.selenide.Selenide.closeWebDriver;
+
 public class LoginUserSeniorTest extends BaseUiSeniorTest {
+    private static final String EXPECTED_WELCOME_TEXT = "Welcome, noname!";
+
+    @BeforeEach
+    public void startWithCleanBrowserSession() {
+        closeWebDriver();
+    }
+
     @Test
     @Browsers({"chrome"})
     public void adminCanLoginWithCorrectDataTest() {
@@ -28,8 +38,12 @@ public class LoginUserSeniorTest extends BaseUiSeniorTest {
     public void userCanLoginWithCorrectDataTest() {
         CreateUserRequest user = AdminSteps.createUser();
 
-        new LoginPage().open().login(user.getUsername(), user.getPassword())
-                .getPage(UserDashboard.class).getWelcomeText()
-                .shouldBe(Condition.visible).shouldHave(Condition.text("Welcome, noname!"));
+        new LoginPage()
+                .open()
+                .login(user.getUsername(), user.getPassword())
+                .getPage(UserDashboard.class)
+                .getWelcomeText()
+                .shouldBe(Condition.visible)
+                .shouldHave(Condition.text(EXPECTED_WELCOME_TEXT));
     }
 }

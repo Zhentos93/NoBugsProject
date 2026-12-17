@@ -8,8 +8,10 @@ public class RandomData {
     private static final Random RANDOM = new Random();
     private static final double MIN_DEPOSIT_AMOUNT = 0.01;
     private static final double MAX_DEPOSIT_AMOUNT = 5000.0;
-    private static final double MAX_TRANSFER_AMOUNT = 10000.0;
     private static final double MAX_INSUFFICIENT_BALANCE_INCREMENT = 100.0;
+    private static final double MIN_TRANSFER_BALANCE_RESERVE = 1.0;
+    private static final double MAX_TRANSFER_BALANCE_RESERVE = 100.0;
+    public static final double MAX_TRANSFER_AMOUNT = 10000.0;
 
     private RandomData() {
     }
@@ -44,14 +46,17 @@ public class RandomData {
             throw new IllegalArgumentException("Minimum amount cannot be greater than maximum amount");
         }
 
-        double amount = minInclusive +
-                (maxInclusive - minInclusive) * RANDOM.nextDouble();
+        double amount = minInclusive + (maxInclusive - minInclusive) * RANDOM.nextDouble();
 
         return Math.round(amount * 1000.0) / 1000.0;
     }
 
     public static long getNonExistentAccountId() {
         return 1_000_000_000L + RANDOM.nextInt(1_000_000_000);
+    }
+
+    public static double getBalanceWithTransferReserve(double transferAmount) {
+        return roundAmount(transferAmount + getAmount(MIN_TRANSFER_BALANCE_RESERVE, MAX_TRANSFER_BALANCE_RESERVE));
     }
 
     public static double[] getDepositAmountsForTotal(double totalAmount) {

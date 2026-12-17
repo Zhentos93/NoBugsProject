@@ -15,9 +15,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
 
-public class TransferSeniorTest extends BaseSeniorTest {
+import static automated_testing_api_senior.generators.RandomData.MAX_TRANSFER_AMOUNT;
 
-    private static final double MAX_TRANSFER_AMOUNT = 10000.0;
+public class TransferSeniorTest extends BaseSeniorTest {
 
     @Test
     public void shouldAllowAuthorizedUserToTransferMinimumAmountBetweenOwnAccounts() {
@@ -35,8 +35,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // переводить сумму
         CreateAccountResponse receiverAccount = AccountSteps.createAccount(userSpec);
 
-        double initialBalance = RandomData.getAmount(100.0, 5000.0);
         double transferAmount = 0.01;
+        double initialBalance = RandomData.getBalanceWithTransferReserve(transferAmount);
 
         // проверяем успешное пополнение счёта, с которого будем переводить переданную сумму
         AccountSteps.deposit(userSpec, senderAccount.getId(), initialBalance);
@@ -47,7 +47,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 transferAmount,
-                ResponseSpecs.requestReturnsOK());
+                ResponseSpecs.requestReturnsOK()
+        );
 
         double expectedSenderBalance = initialBalance - transferAmount;
 
@@ -71,7 +72,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // проверяем авторизацию созданного пользователя-отправителя и сохраняем спецификацию с его токеном
         RequestSpecification senderUserSpec = RequestSpecs.authAsUser(
                 senderUser.getUsername(),
-                senderUser.getPassword());
+                senderUser.getPassword()
+        );
 
         // проверяем создание счёта авторизованным пользователем-отправителем и сохраняем данные созданного счёта
         CreateAccountResponse senderAccount = AccountSteps.createAccount(senderUserSpec);
@@ -82,13 +84,14 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // проверяем авторизацию созданного пользователя-получателя и сохраняем спецификацию с его токеном
         RequestSpecification receiverUserSpec = RequestSpecs.authAsUser(
                 receiverUser.getUsername(),
-                receiverUser.getPassword());
+                receiverUser.getPassword()
+        );
 
         // проверяем создание счёта авторизованным пользователем-получателем и сохраняем данные созданного счёта
         CreateAccountResponse receiverAccount = AccountSteps.createAccount(receiverUserSpec);
 
-        double initialBalance = RandomData.getAmount(100.0, 5000.0);
         double transferAmount = 0.011;
+        double initialBalance = RandomData.getBalanceWithTransferReserve(transferAmount);
 
         // проверяем успешное пополнение счёта-отправителя на переданную сумму
         AccountSteps.deposit(senderUserSpec, senderAccount.getId(), initialBalance);
@@ -99,18 +102,17 @@ public class TransferSeniorTest extends BaseSeniorTest {
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 transferAmount,
-                ResponseSpecs.requestReturnsOK());
+                ResponseSpecs.requestReturnsOK()
+        );
 
         double expectedSenderBalance = initialBalance - transferAmount;
 
         // находим счета отправителя и получателя в актуальном списке счетов по их ID
-        CreateAccountResponse actualSenderAccount = AccountSteps.findAccountById(
-                AccountSteps.getAccounts(senderUserSpec),
-                senderAccount.getId());
+        CreateAccountResponse actualSenderAccount = AccountSteps
+                .findAccountById(AccountSteps.getAccounts(senderUserSpec), senderAccount.getId());
 
-        CreateAccountResponse actualReceiverAccount = AccountSteps.findAccountById(
-                AccountSteps.getAccounts(receiverUserSpec),
-                receiverAccount.getId());
+        CreateAccountResponse actualReceiverAccount = AccountSteps
+                .findAccountById(AccountSteps.getAccounts(receiverUserSpec), receiverAccount.getId());
 
         // проверяем списание суммы со счёта отправителя и её зачисление на счёт получателя
         softly.assertThat(actualSenderAccount.getBalance()).isEqualTo(expectedSenderBalance);
@@ -141,12 +143,16 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // переводить сумму
         CreateAccountResponse receiverAccount = AccountSteps.createAccount(userSpec);
 
-        double[] depositAmounts = RandomData.getDepositAmountsForTotal(transferAmount);
+        // запас средств отделяет проверку лимита перевода от погрешности суммы пополнений
+        double initialBalance = RandomData.getBalanceWithTransferReserve(transferAmount);
+        double[] depositAmounts = RandomData.getDepositAmountsForTotal(initialBalance);
 
         // проверяем успешное пополнение счёта, с которого будем переводить переданную сумму
-        for (double depositAmount : depositAmounts) {
-            AccountSteps.deposit(userSpec, senderAccount.getId(), depositAmount);
-        }
+        AccountSteps.depositAll(userSpec, senderAccount.getId(), depositAmounts);
+
+        double balanceBeforeTransfer = AccountSteps
+                .findAccountById(AccountSteps.getAccounts(userSpec), senderAccount.getId())
+                .getBalance();
 
         // проверяем успешный перевод на переданную сумму
         AccountSteps.transfer(
@@ -154,7 +160,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 transferAmount,
-                ResponseSpecs.requestReturnsOK());
+                ResponseSpecs.requestReturnsOK()
+        );
 
         // запрашиваем актуальные счета пользователя после перевода
         CreateAccountResponse[] accounts = AccountSteps.getAccounts(userSpec);
@@ -164,7 +171,7 @@ public class TransferSeniorTest extends BaseSeniorTest {
         CreateAccountResponse actualReceiverAccount = AccountSteps.findAccountById(accounts, receiverAccount.getId());
 
         // проверяем списание суммы с счёта, с которого переводили и её зачисление на счёт, на который переводили
-        softly.assertThat(actualSenderAccount.getBalance()).isEqualTo(0.0);
+        softly.assertThat(actualSenderAccount.getBalance()).isEqualTo(balanceBeforeTransfer - transferAmount);
         softly.assertThat(actualReceiverAccount.getBalance()).isEqualTo(transferAmount);
     }
 
@@ -184,7 +191,7 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // переводить сумму
         CreateAccountResponse receiverAccount = AccountSteps.createAccount(userSpec);
 
-        double initialBalance = RandomData.getAmount(100.0, 5000.0);
+        double initialBalance = RandomData.getValidDepositAmount();
 
         // проверяем успешное пополнение счёта, с которого будем переводить переданную сумму
         AccountSteps.deposit(userSpec, senderAccount.getId(), initialBalance);
@@ -195,7 +202,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 0,
-                ResponseSpecs.requestReturnsBadRequest());
+                ResponseSpecs.requestReturnsBadRequest()
+        );
 
         // запрашиваем актуальные счета пользователя после перевода
         CreateAccountResponse[] accounts = AccountSteps.getAccounts(userSpec);
@@ -237,7 +245,7 @@ public class TransferSeniorTest extends BaseSeniorTest {
         double initialBalance;
 
         if (transferAmount > MAX_TRANSFER_AMOUNT) {
-            initialBalance = transferAmount;
+            initialBalance = RandomData.getBalanceWithTransferReserve(transferAmount);
 
             double[] depositAmounts = RandomData.getDepositAmountsForTotal(initialBalance);
 
@@ -249,13 +257,18 @@ public class TransferSeniorTest extends BaseSeniorTest {
             AccountSteps.deposit(userSpec, senderAccount.getId(), initialBalance);
         }
 
+        double balanceBeforeTransfer = AccountSteps
+                .findAccountById(AccountSteps.getAccounts(userSpec), senderAccount.getId())
+                .getBalance();
+
         // проверяем неуспешный перевод на переданную сумму
         AccountSteps.transfer(
                 userSpec,
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 transferAmount,
-                ResponseSpecs.requestReturnsBadRequest());
+                ResponseSpecs.requestReturnsBadRequest()
+        );
 
         // запрашиваем актуальные счета пользователя после перевода
         CreateAccountResponse[] accounts = AccountSteps.getAccounts(userSpec);
@@ -266,7 +279,7 @@ public class TransferSeniorTest extends BaseSeniorTest {
 
         // проверяем неуспешное списание суммы с счёта, с которого переводили и её неуспешное зачисление на счёт,
         // на который переводили
-        softly.assertThat(actualSenderAccount.getBalance()).isEqualTo(initialBalance);
+        softly.assertThat(actualSenderAccount.getBalance()).isEqualTo(balanceBeforeTransfer);
         softly.assertThat(actualReceiverAccount.getBalance()).isEqualTo(0.0);
     }
 
@@ -286,8 +299,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
         // переводить сумму
         CreateAccountResponse receiverAccount = AccountSteps.createAccount(userSpec);
 
-        double initialBalance = RandomData.getAmount(100.0, 4900.0);
-        double transferAmount = initialBalance + RandomData.getAmount(0.01, 100.0);
+        double initialBalance = RandomData.getValidDepositAmount();
+        double transferAmount = RandomData.getAmountGreaterThan(initialBalance);
 
         // проверяем успешное пополнение счёта, с которого будем переводить переданную сумму
         AccountSteps.deposit(userSpec, senderAccount.getId(), initialBalance);
@@ -298,7 +311,8 @@ public class TransferSeniorTest extends BaseSeniorTest {
                 senderAccount.getId(),
                 receiverAccount.getId(),
                 transferAmount,
-                ResponseSpecs.requestReturnsBadRequest());
+                ResponseSpecs.requestReturnsBadRequest()
+        );
 
         // запрашиваем актуальные счета пользователя после перевода
         CreateAccountResponse[] accounts = AccountSteps.getAccounts(userSpec);

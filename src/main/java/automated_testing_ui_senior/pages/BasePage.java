@@ -7,17 +7,20 @@ import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
 import org.openqa.selenium.Alert;
 
+import java.time.Duration;
+
 import static com.codeborne.selenide.Selenide.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public abstract class BasePage<T extends BasePage> {
+    protected static final Duration ALERT_TIMEOUT = Duration.ofSeconds(10);
+
     protected SelenideElement usernameInput = $(
             Selectors.byAttribute("placeholder", "Username")
     );
     protected SelenideElement passwordInput = $(
             Selectors.byAttribute("placeholder", "Password")
     );
-
 
     public abstract String url();
 
@@ -30,14 +33,14 @@ public abstract class BasePage<T extends BasePage> {
     }
 
     public T checkAlertMessageAndAccept(String bankAlert) {
-        Alert alert = switchTo().alert();
+        Alert alert = switchTo().alert(ALERT_TIMEOUT);
         assertThat(alert.getText()).contains(bankAlert);
         alert.accept();
         return (T) this;
     }
 
     public String readAlertTextAndAccept() {
-        Alert alert = switchTo().alert();
+        Alert alert = switchTo().alert(ALERT_TIMEOUT);
         String alertText = alert.getText();
         alert.accept();
         return alertText;

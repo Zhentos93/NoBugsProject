@@ -7,6 +7,7 @@ import com.codeborne.selenide.SelenideElement;
 import lombok.Getter;
 
 import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Selenide.switchTo;
 
 @Getter
 public class UserDashboard extends BasePage<UserDashboard> {
@@ -23,6 +24,7 @@ public class UserDashboard extends BasePage<UserDashboard> {
 
     public UserDashboard createNewAccount() {
         createNewAccount.click();
+        switchTo().alert(ALERT_TIMEOUT);
         return this;
     }
 

@@ -4,11 +4,11 @@ import automated_testing_api_senior.models.CreateAccountResponse;
 import automated_testing_api_senior.models.CreateUserRequest;
 import automated_testing_api_senior.requests.steps.AccountSteps;
 import automated_testing_api_senior.specs.RequestSpecs;
-import common.RepeatUtils;
 import common.annotations.AccountSession;
 import common.annotations.UserSession;
 import common.storage.AccountSessionStorage;
 import common.storage.SessionStorage;
+import common.utils.RepeatUtils;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -47,10 +47,13 @@ public class AccountSessionExtension implements BeforeEachCallback {
             RequestSpecification userSpec = RequestSpecs.authAsUser(user.getUsername(), user.getPassword());
 
             int currentUserNumber = userNumber;
-            RepeatUtils.repeat(accountCount, () -> {
-                CreateAccountResponse account = AccountSteps.createAccount(userSpec);
-                AccountSessionStorage.addAccount(currentUserNumber, account);
-            });
+            RepeatUtils.repeat(
+                    accountCount,
+                    () -> {
+                        CreateAccountResponse account = AccountSteps.createAccount(userSpec);
+                        AccountSessionStorage.addAccount(currentUserNumber, account);
+                    }
+            );
         }
     }
 }

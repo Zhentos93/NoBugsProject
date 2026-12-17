@@ -10,7 +10,7 @@ public class UserBage extends BaseElement {
 
     public UserBage(SelenideElement element) {
         super(element);
-        username = element.getText().split("\n")[0];
-        role = element.getText().split("\n")[1];
+        username = element.getOwnText().trim();
+        role = find(".badge").getText();
     }
 }
