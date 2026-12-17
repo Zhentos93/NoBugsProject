@@ -8,3 +8,6 @@ target/
 
 # macOS
 .DS_Store
+
+# Логи браузерных сессий
+/infra/docker_compose/logs/
