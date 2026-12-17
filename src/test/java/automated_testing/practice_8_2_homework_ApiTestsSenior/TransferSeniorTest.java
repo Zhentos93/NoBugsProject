@@ -7,6 +7,7 @@ import automated_testing_api_senior.requests.steps.AccountSteps;
 import automated_testing_api_senior.requests.steps.AdminSteps;
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
+import common.annotations.APIVersion;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
 
 import static automated_testing_api_senior.generators.RandomData.MAX_TRANSFER_AMOUNT;
 
+@APIVersion("with_deletion")
 public class TransferSeniorTest extends BaseSeniorTest {
 
     @Test

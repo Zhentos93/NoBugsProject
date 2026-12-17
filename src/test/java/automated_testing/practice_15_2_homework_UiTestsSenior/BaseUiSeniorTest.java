@@ -6,6 +6,7 @@ import automated_testing_api_senior.models.CreateUserRequest;
 import automated_testing_api_senior.specs.RequestSpecs;
 import com.codeborne.selenide.Configuration;
 import com.codeborne.selenide.Selenide;
+import common.annotations.APIVersion;
 import common.extensions.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 import static com.codeborne.selenide.Selenide.executeJavaScript;
 
+@APIVersion("with_deletion")
 @ExtendWith(
         {
                 AdminSessionExtension.class,

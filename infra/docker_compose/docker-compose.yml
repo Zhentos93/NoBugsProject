@@ -1,0 +1,72 @@
+name: nobugsproject
+
+services:
+  backend:
+    image: nobugsme/nbank:with_deletion
+    ports:
+      - "4111:4111"
+    networks:
+      - nbank-network
+
+  frontend:
+    image: nobugsme/nbank-ui:latest
+    platform: linux/amd64
+    expose: # Порт доступен только внутри Docker-сети.
+      - "80"
+    depends_on:
+      - backend
+    networks:
+      - nbank-network
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "3000:80"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - nbank-network
+
+  selenoid:
+    image: aerokube/selenoid:1.11.3
+    platform: linux/amd64
+    ports:
+      - "4444:4444"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config/browsers.json:/etc/selenoid/browsers.json:ro
+      - ./logs:/opt/selenoid/logs
+    environment:
+      DOCKER_API_VERSION: "1.45"
+    command:
+      - "-conf"
+      - "/etc/selenoid/browsers.json"
+      - "-container-network"
+      - "nbank-network"
+      - "-limit"
+      - "6"
+      - "-capture-driver-logs"
+      - "-log-output-dir"
+      - "/opt/selenoid/logs"
+    depends_on:
+      - frontend
+    networks:
+      - nbank-network
+
+  selenoid-ui:
+    image: aerokube/selenoid-ui:1.10.11
+    platform: linux/amd64
+    ports:
+      - "8080:8080"
+    command: ["--selenoid-uri", "http://selenoid:4444"]
+    depends_on:
+      - selenoid
+    networks:
+      - nbank-network
+
+networks:
+  nbank-network:
+    name: nbank-network
