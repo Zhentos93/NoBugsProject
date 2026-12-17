@@ -14,13 +14,15 @@ import java.util.Map;
 
 import static com.codeborne.selenide.Selenide.executeJavaScript;
 
-@ExtendWith({
-        AdminSessionExtension.class,
-        UserSessionExtension.class,
-        AccountSessionExtension.class,
-        BalanceSessionExtension.class,
-        BrowserMatchExtension.class
-})
+@ExtendWith(
+        {
+                AdminSessionExtension.class,
+                UserSessionExtension.class,
+                AccountSessionExtension.class,
+                BalanceSessionExtension.class,
+                BrowserMatchExtension.class
+        }
+)
 public class BaseUiSeniorTest extends BaseSeniorTest {
     @BeforeAll
     public static void setupSelenoid() {
@@ -29,7 +31,9 @@ public class BaseUiSeniorTest extends BaseSeniorTest {
         Configuration.browser = Config.getProperty("browser");
         Configuration.browserVersion = Config.getProperty("browserVersion");
         Configuration.browserSize = Config.getProperty("browserSize");
-        Configuration.browserCapabilities.setCapability("selenoid:options",
+        Configuration.headless = true;
+        Configuration.browserCapabilities.setCapability(
+                "selenoid:options",
                 Map.of("enableVNC", true, "enableLog", true)
         );
     }

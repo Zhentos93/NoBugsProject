@@ -26,12 +26,15 @@ public class RequestSpecs {
     private static final String BASIC_AUTH_CREDENTIALS_FORMAT = "%s:%s";
 
     private static final CreateUserRequest ADMIN = CreateUserRequest.getAdmin();
-    private static final String ADMIN_AUTH_HEADER = BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(
-            BASIC_AUTH_CREDENTIALS_FORMAT.formatted(ADMIN.getUsername(), ADMIN.getPassword())
-                    .getBytes(StandardCharsets.UTF_8)
-    );
-    private static final Map<String, String> authHeaders = new HashMap<>(
-            Map.of(ADMIN.getUsername(), ADMIN_AUTH_HEADER)
+    private static final String ADMIN_AUTH_HEADER = BASIC_AUTH_PREFIX + Base64
+            .getEncoder()
+            .encodeToString(
+                    BASIC_AUTH_CREDENTIALS_FORMAT
+                            .formatted(ADMIN.getUsername(), ADMIN.getPassword())
+                            .getBytes(StandardCharsets.UTF_8)
+            );
+    private static final ThreadLocal<Map<String, String>> authHeaders = ThreadLocal.withInitial(
+            () -> new HashMap<>(Map.of(ADMIN.getUsername(), ADMIN_AUTH_HEADER))
     );
 
     private RequestSpecs() {
@@ -41,8 +44,7 @@ public class RequestSpecs {
         return new RequestSpecBuilder()
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
-                .addFilters(List.of(new RequestLoggingFilter(),
-                        new ResponseLoggingFilter()))
+                .addFilters(List.of(new RequestLoggingFilter(), new ResponseLoggingFilter()))
                 .setBaseUri(Config.getProperty(SERVER_PROPERTY) + Config.getProperty(API_VERSION_PROPERTY));
     }
 
@@ -52,48 +54,34 @@ public class RequestSpecs {
 
     public static RequestSpecification adminSpec() {
         return defaultRequestBuilder()
-                .addHeader(AUTHORIZATION_HEADER, authHeaders.get(ADMIN.getUsername()))
+                .addHeader(AUTHORIZATION_HEADER, authHeaders.get().get(ADMIN.getUsername()))
                 .build();
     }
 
     public static RequestSpecification authAsUser(String username, String password) {
-        String userAuthHeader;
-
-        if (!authHeaders.containsKey(username)) {
-            userAuthHeader = new CrudRequester(
-                    RequestSpecs.unAuthSpec(),
-                    Endpoint.LOGIN,
-                    ResponseSpecs.requestReturnsOK())
-                    .post(LoginUserRequest.builder().username(username).password(password).build())
-                    .extract()
-                    .header(AUTHORIZATION_HEADER);
-
-            authHeaders.put(username, userAuthHeader);
-        } else {
-            userAuthHeader = authHeaders.get(username);
-        }
-
         return defaultRequestBuilder()
-                .addHeader(AUTHORIZATION_HEADER, userAuthHeader)
+                .addHeader(AUTHORIZATION_HEADER, getUserAuthHeader(username, password))
                 .build();
     }
 
     public static String getUserAuthHeader(String username, String password) {
-        if (!authHeaders.containsKey(username)) {
-            String userAuthHeader = new CrudRequester(
-                    RequestSpecs.unAuthSpec(),
-                    Endpoint.LOGIN,
-                    ResponseSpecs.requestReturnsOK())
-                    .post(LoginUserRequest.builder()
-                            .username(username)
-                            .password(password)
-                            .build())
-                    .extract()
-                    .header(AUTHORIZATION_HEADER);
+        return authHeaders.get().computeIfAbsent(
+                username,
+                key -> new CrudRequester(
+                        RequestSpecs.unAuthSpec(),
+                        Endpoint.LOGIN,
+                        ResponseSpecs.requestReturnsOK()
+                )
+                        .post(LoginUserRequest.builder()
+                                .username(key)
+                                .password(password)
+                                .build())
+                        .extract()
+                        .header(AUTHORIZATION_HEADER)
+        );
+    }
 
-            authHeaders.put(username, userAuthHeader);
-        }
-
-        return authHeaders.get(username);
+    public static void clearAuthCache() {
+        authHeaders.remove();
     }
 }

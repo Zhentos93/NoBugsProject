@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 public class AccountSessionStorage {
-    private static final AccountSessionStorage INSTANCE = new AccountSessionStorage();
+    private static final ThreadLocal<AccountSessionStorage> INSTANCE =
+            ThreadLocal.withInitial(AccountSessionStorage::new);
 
     private final Map<Integer, List<CreateAccountResponse>> accountsByUser = new LinkedHashMap<>();
 
@@ -16,20 +17,21 @@ public class AccountSessionStorage {
     }
 
     public static void addAccount(int userNumber, CreateAccountResponse account) {
-        INSTANCE.accountsByUser
+        INSTANCE.get().accountsByUser
                 .computeIfAbsent(userNumber, key -> new ArrayList<>())
                 .add(account);
     }
 
     public static List<CreateAccountResponse> getAccounts(int userNumber) {
-        return List.copyOf(INSTANCE.accountsByUser.getOrDefault(userNumber, List.of()));
+        return List.copyOf(INSTANCE.get().accountsByUser.getOrDefault(userNumber, List.of()));
     }
 
     public static CreateAccountResponse getAccount(int userNumber, int accountNumber) {
         List<CreateAccountResponse> accounts = getAccounts(userNumber);
         if (accountNumber < 1 || accountNumber > accounts.size()) {
-            throw new IllegalArgumentException("Account number must be between 1 and %d, but was %d"
-                    .formatted(accounts.size(), accountNumber));
+            throw new IllegalArgumentException(
+                    "Account number must be between 1 and %d, but was %d".formatted(accounts.size(), accountNumber)
+            );
         }
         return accounts.get(accountNumber - 1);
     }
@@ -39,6 +41,6 @@ public class AccountSessionStorage {
     }
 
     public static void clear() {
-        INSTANCE.accountsByUser.clear();
+        INSTANCE.remove();
     }
 }
