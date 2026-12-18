@@ -2,6 +2,7 @@ package automated_testing_api_senior.providers;
 
 import automated_testing_api_senior.models.enums.TransferOutcome;
 import common.extensions.FraudCheckWireMockExtension.Decision;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+@NullMarked
 public final class FraudDecisions implements ArgumentsProvider {
     @Override
     public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {

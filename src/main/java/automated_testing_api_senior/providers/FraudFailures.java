@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.http.Fault;
 import common.extensions.FraudCheckWireMockExtension.Decision;
 import common.extensions.FraudCheckWireMockExtension.Reply;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -15,6 +16,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+@NullMarked
 public final class FraudFailures implements ArgumentsProvider {
     // Время ответа превышает тайм-аут чтения NBank из docker-compose.fraud.yml.
     private static final int DELAY_MS = 6500;

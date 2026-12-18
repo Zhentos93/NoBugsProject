@@ -17,7 +17,7 @@ public class APIVersionCondition implements ExecutionCondition {
     }
 
     @Override
-    public @NonNull ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+    public @NonNull ConditionEvaluationResult evaluateExecutionCondition(@NonNull ExtensionContext context) {
         String version = currentVersion(context);
         APIVersion annotation = context.getTestMethod()
                 .map(method -> method.getAnnotation(APIVersion.class))
