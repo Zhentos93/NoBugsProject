@@ -17,6 +17,7 @@ import automated_testing_api_senior.requests.steps.DataBaseSteps;
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
 import common.annotations.APIVersion;
+import common.extensions.BackendVersion;
 import common.storage.AccountSessionStorage;
 import common.storage.SessionStorage;
 import io.restassured.specification.RequestSpecification;
@@ -29,7 +30,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@APIVersion({"with_database", "with_database_with_fix"})
+@APIVersion({BackendVersion.DATABASE, BackendVersion.DATABASE_FIX})
 abstract class DatabaseTestBase extends BaseSeniorTest {
     private final List<CreatedUser> created = new ArrayList<>();
 

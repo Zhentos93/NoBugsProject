@@ -8,9 +8,10 @@ import automated_testing_api_senior.requests.steps.AdminSteps;
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
 import common.annotations.APIVersion;
+import common.extensions.BackendVersion;
 import org.junit.jupiter.api.Test;
 
-@APIVersion("with_deletion")
+@APIVersion(BackendVersion.DELETION)
 public class CreateAccountSeniorTest extends BaseSeniorTest {
 
     @Test

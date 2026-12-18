@@ -26,6 +26,13 @@ class BackendVersionTest {
     }
 
     @Test
+    void detectsFraudBackendByPublishedPort() {
+        String tag = "with_fraud_check_with_transfer_fix";
+        String running = DB.replace("with_database_with_fix", tag);
+        assertEquals(tag, BackendVersion.resolve(LOCAL, "auto", null, () -> running));
+    }
+
+    @Test
     void refusesMissingAmbiguousOrUnsupportedBackend() {
         for (String output : new String[]{
                 "",

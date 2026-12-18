@@ -5,6 +5,7 @@ import automated_testing_api_senior.requests.skelethon.Endpoint;
 import automated_testing_api_senior.requests.skelethon.requesters.ValidatedCrudRequester;
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
+import io.restassured.specification.RequestSpecification;
 
 import java.util.List;
 
@@ -17,10 +18,16 @@ public class UserSteps {
         this.password = password;
     }
 
+    public RequestSpecification userSpec() {
+        return RequestSpecs.authAsUser(username, password);
+    }
+
     public List<CreateAccountResponse> getAllAccounts() {
         return new ValidatedCrudRequester<CreateAccountResponse>(
-                RequestSpecs.authAsUser(username, password),
+                userSpec(),
                 Endpoint.CUSTOMER_ACCOUNTS,
-                ResponseSpecs.requestReturnsOK()).getAll(CreateAccountResponse[].class);
+                ResponseSpecs.requestReturnsOK()
+        )
+                .getAll(CreateAccountResponse[].class);
     }
 }

@@ -13,9 +13,14 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
-final class BackendVersion {
+public final class BackendVersion {
+    public static final String DELETION = "with_deletion";
+    public static final String DATABASE = "with_database";
+    public static final String DATABASE_FIX = "with_database_with_fix";
+    public static final String FRAUD = "with_fraud_check_with_transfer_fix";
+
     private static final String IMAGE = "nobugsme/nbank:";
-    private static final Set<String> SUPPORTED = Set.of("with_deletion", "with_database", "with_database_with_fix");
+    private static final Set<String> SUPPORTED = Set.of(DELETION, DATABASE, DATABASE_FIX, FRAUD);
     private static final Set<String> LOCAL = Set.of("localhost", "127.0.0.1", "[::1]");
 
     private BackendVersion() {

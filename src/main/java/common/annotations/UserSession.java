@@ -10,4 +10,9 @@ import java.lang.annotation.Target;
 public @interface UserSession {
     int value() default 1;
     int auth() default 1;
+
+    /**
+     * Авторизовать пользователя в браузере после создания через API.
+     */
+    boolean uiAuth() default true;
 }
