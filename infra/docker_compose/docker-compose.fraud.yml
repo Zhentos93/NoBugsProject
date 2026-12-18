@@ -1,0 +1,15 @@
+services:
+  backend:
+    environment:
+      # Ограничиваем ожидание HTTP-ответа в учебном образе с антифродом.
+      JAVA_TOOL_OPTIONS: "-Dsun.net.client.defaultReadTimeout=3000"
+      FRAUD_DETECTION_SERVICE_URL: http://host.docker.internal:8089
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  postgres:
+    volumes:
+      - fraud_data:/var/lib/postgresql/data
+
+volumes:
+  fraud_data:

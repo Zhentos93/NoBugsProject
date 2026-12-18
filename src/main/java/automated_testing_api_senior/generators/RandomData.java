@@ -16,6 +16,10 @@ public class RandomData {
     private RandomData() {
     }
 
+    public static double roundToCents(double amount) {
+        return Math.round(amount * 100.0) / 100.0;
+    }
+
     public static double getValidDepositAmount() {
         return getAmount(MIN_DEPOSIT_AMOUNT, MAX_DEPOSIT_AMOUNT);
     }

@@ -11,6 +11,7 @@ import automated_testing_api_senior.requests.skelethon.requesters.ValidatedCrudR
 import automated_testing_api_senior.specs.RequestSpecs;
 import automated_testing_api_senior.specs.ResponseSpecs;
 import common.annotations.APIVersion;
+import common.extensions.BackendVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -19,7 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.List;
 import java.util.stream.Stream;
 
-@APIVersion("with_deletion")
+@APIVersion(BackendVersion.DELETION)
 public class CreateUserSeniorTest extends BaseSeniorTest {
     @Test
     public void adminCanCreateUserWithCorrectData() {

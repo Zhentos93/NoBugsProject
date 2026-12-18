@@ -2,16 +2,16 @@ package common.extensions;
 
 import automated_testing_api_senior.generators.RandomData;
 import automated_testing_api_senior.models.CreateAccountResponse;
-import automated_testing_api_senior.models.CreateUserRequest;
+import automated_testing_api_senior.models.DepositAmountRequest;
 import automated_testing_api_senior.requests.steps.AccountSteps;
-import automated_testing_api_senior.specs.RequestSpecs;
 import common.annotations.AccountSession;
 import common.annotations.BalanceSession;
 import common.storage.AccountSessionStorage;
 import common.storage.SessionStorage;
-import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+
+import java.util.List;
 
 public class BalanceSessionExtension implements BeforeEachCallback {
     @Override
@@ -26,14 +26,31 @@ public class BalanceSessionExtension implements BeforeEachCallback {
             throw new IllegalArgumentException("BalanceSession requires AccountSession");
         }
 
-        for (int userNumber = 1; userNumber <= accountSession.value().length; userNumber++) {
-            CreateUserRequest user = SessionStorage.getUser(userNumber);
-            RequestSpecification userSpec = RequestSpecs.authAsUser(user.getUsername(), user.getPassword());
+        int user = annotation.user();
+        int account = annotation.account();
+        int[] counts = accountSession.value();
+        if (user < 0 || user > counts.length || account < 0 || account > 0 && (user == 0 || account > counts[user - 1])) {
+            throw new IllegalArgumentException("Для пополнения укажите существующего пользователя и его счёт");
+        }
 
-            for (CreateAccountResponse account : AccountSessionStorage.getAccounts(userNumber)) {
-                double initialBalance = RandomData.getValidDepositAmount();
-                AccountSteps.deposit(userSpec, account.getId(), initialBalance);
-                account.setBalance(initialBalance);
+        boolean fraud = BackendVersion.FRAUD.equals(APIVersionCondition.currentVersion(extensionContext));
+        int first = user == 0 ? 1 : user;
+        int last = user == 0 ? counts.length : user;
+        for (int number = first; number <= last; number++) {
+            var spec = SessionStorage.getSteps(number).userSpec();
+            var accounts = account == 0
+                    ? AccountSessionStorage.getAccounts(number)
+                    : List.of(AccountSessionStorage.getAccount(number, account));
+
+            for (CreateAccountResponse target : accounts) {
+                double amount = RandomData.getValidDepositAmount();
+                if (fraud) {
+                    amount = RandomData.roundToCents(amount);
+                    AccountSteps.deposit(spec, new DepositAmountRequest(target.getId(), amount));
+                } else {
+                    AccountSteps.deposit(spec, target.getId(), amount);
+                }
+                target.setBalance(amount);
             }
         }
     }

@@ -15,7 +15,7 @@ import java.util.Map;
 
 import static com.codeborne.selenide.Selenide.executeJavaScript;
 
-@APIVersion("with_deletion")
+@APIVersion(BackendVersion.DELETION)
 @ExtendWith(
         {
                 AdminSessionExtension.class,

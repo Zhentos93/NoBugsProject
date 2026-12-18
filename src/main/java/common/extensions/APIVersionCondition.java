@@ -9,10 +9,16 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import java.util.Arrays;
 
 public class APIVersionCondition implements ExecutionCondition {
+    static String currentVersion(ExtensionContext context) {
+        return context
+                .getRoot()
+                .getStore(ExtensionContext.Namespace.create(APIVersionCondition.class))
+                .computeIfAbsent("backend.version", key -> BackendVersion.detect(), String.class);
+    }
+
     @Override
     public @NonNull ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-        String version = context.getRoot().getStore(ExtensionContext.Namespace.create(APIVersionCondition.class))
-                .computeIfAbsent("backend.version", key -> BackendVersion.detect(), String.class);
+        String version = currentVersion(context);
         APIVersion annotation = context.getTestMethod()
                 .map(method -> method.getAnnotation(APIVersion.class))
                 .orElseGet(() -> context.getRequiredTestClass().getAnnotation(APIVersion.class));
