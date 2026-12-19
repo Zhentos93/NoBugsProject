@@ -2,6 +2,7 @@ package automated_testing_api_senior.configs;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.Properties;
 
 public class Config {
@@ -23,6 +24,17 @@ public class Config {
     }
 
     public static String getProperty(String key) {
+        String systemValue = System.getProperty(key);
+        if (systemValue != null) {
+            return systemValue;
+        }
+
+        String envKey = key.toUpperCase(Locale.ROOT).replace('.', '_');
+        String envValue = System.getenv(envKey);
+        if (envValue != null) {
+            return envValue;
+        }
+
         return INSTANCE.properties.getProperty(key);
     }
 }

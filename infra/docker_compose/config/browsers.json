@@ -9,10 +9,7 @@
         "shmSize": 1073741824,
         "tmpfs": {
           "/tmp": "size=512m"
-        },
-        "env": [
-          "TZ=Europe/Minsk"
-        ]
+        }
       }
     }
   },
@@ -26,10 +23,21 @@
         "shmSize": 1073741824,
         "tmpfs": {
           "/tmp": "size=512m"
-        },
-        "env": [
-          "TZ=Europe/Minsk"
-        ]
+        }
+      }
+    }
+  },
+  "opera": {
+    "default": "109.0",
+    "versions": {
+      "109.0": {
+        "image": "selenoid/vnc_opera:109.0",
+        "port": "4444",
+        "path": "/",
+        "shmSize": 1073741824,
+        "tmpfs": {
+          "/tmp": "size=512m"
+        }
       }
     }
   }

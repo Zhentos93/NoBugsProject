@@ -17,11 +17,13 @@
         <selenide.version>7.19.1</selenide.version>
         <common-codec.version>1.23.0</common-codec.version>
         <lombok.version>1.18.46</lombok.version>
-        <jackson-databind.version>3.2.4</jackson-databind.version>
+        <jackson-databind.version>3.3.1</jackson-databind.version>
         <assertj-core.version>3.27.7</assertj-core.version>
         <rgxgen.version>3.1</rgxgen.version>
         <opentelemetry.version>1.67.0</opentelemetry.version>
         <guava.version>33.8.0-jre</guava.version>
+        <allure-java-commons.version>3.2.0</allure-java-commons.version>
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
 
     <dependencyManagement>
@@ -93,6 +95,19 @@
             <artifactId>rgxgen</artifactId>
             <version>${rgxgen.version}</version>
             <scope>compile</scope>
+        </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-java-commons -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-java-commons</artifactId>
+            <version>${allure-java-commons.version}</version>
+        </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/org.postgresql/postgresql -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 </project>
