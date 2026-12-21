@@ -3,6 +3,10 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_NAME="nobugsproject"
+if [[ ${1:-} == --full-tests ]]; then
+    PROJECT_NAME=nbank-full-tests
+    shift
+fi
 COMPOSE=(docker compose --project-name "$PROJECT_NAME" --project-directory "$SCRIPT_DIR" -f "$SCRIPT_DIR/docker-compose.yml")
 BACKEND_VERSION="${BACKEND_VERSION:-with_deletion}"
 case "$BACKEND_VERSION" in
