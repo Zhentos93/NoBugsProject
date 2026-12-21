@@ -11,3 +11,6 @@ target/
 
 # Логи браузерных сессий
 /infra/docker_compose/logs/
+
+# Результаты запуска автотестов в Docker
+/test-output/

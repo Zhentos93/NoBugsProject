@@ -109,7 +109,8 @@ mvn '-Dtest=automated_testing.practice_15_1_practice_UiTestsSenior.*Test,automat
 
 Для запуска из IDEA и Maven на localhost оставьте `backend.version.source=auto`. JUnit один раз за запуск читает
 `docker ps` в текущем Docker-контексте и ищет контейнер `nobugsme/nbank`, который публикует порт 4111/tcp на порт из
-`server`. Docker CLI должен быть доступен в PATH процесса IDEA или Maven. Для локального адреса в режиме auto значения
+`apiBaseUrl`. Docker CLI должен быть доступен в PATH процесса IDEA или Maven. Для локального адреса в режиме auto
+значения
 `BACKEND_VERSION` и `-Dbackend.version` на фильтр не влияют.
 
 При `with_deletion` выполняются Senior API и UI практик 8 и 15, при обоих DB-тегах — практика 21, при
@@ -123,9 +124,10 @@ mvn '-Dtest=automated_testing.practice_15_1_practice_UiTestsSenior.*Test,automat
 Если агент запускает Maven на хосте стенда с локальным Docker, достаточно режима `auto`. Убедитесь, что Docker-контекст
 агента указывает на этот же хост. Не переключайте общий стенд во время сборки.
 
-Если Maven работает в отдельном контейнере или на другом агенте, передайте доступный ему адрес API в `env.SERVER`, для
-практики 21 также задайте `env.DB_URL`. Для UI настройте `uiBaseUrl` и `uiRemote` на тот же стенд. Для удалённого адреса
-режим auto использует переданный тег. Для туннеля через localhost явно задайте `env.BACKEND_VERSION_SOURCE=provided`.
+Если Maven работает в отдельном контейнере или на другом агенте, передайте доступный ему адрес API в `env.APIBASEURL`,
+для практики 21 также задайте `env.DB_URL`. Для UI настройте `uiBaseUrl` и `uiRemote` на тот же стенд. Для удалённого
+адреса режим auto использует переданный тег. Для туннеля через localhost явно задайте
+`env.BACKEND_VERSION_SOURCE=provided`.
 
 Тег должен поступать из шага развёртывания после проверки готовности. Например, на хосте стенда из корня проекта можно
 сохранить его как артефакт сборки для агента тестов.

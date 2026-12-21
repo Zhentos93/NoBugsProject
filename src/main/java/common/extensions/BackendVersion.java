@@ -28,16 +28,16 @@ public final class BackendVersion {
 
     static String detect() {
         return resolve(
-                URI.create(Config.getProperty("server")), Config.getProperty("backend.version.source"),
+                URI.create(Config.getProperty(Config.API_BASE_URL)), Config.getProperty("backend.version.source"),
                 Config.getProperty("backend.version"), BackendVersion::runningContainers
         );
     }
 
-    static String resolve(URI server, String source, String configured, Supplier<String> containers) {
-        if (server.getHost() == null) {
-            throw new IllegalArgumentException("Для server нужен полный URL стенда NBank");
+    static String resolve(URI apiBaseUrl, String source, String configured, Supplier<String> containers) {
+        if (apiBaseUrl.getHost() == null) {
+            throw new IllegalArgumentException("Для apiBaseUrl нужен полный URL стенда NBank");
         }
-        boolean local = LOCAL.contains(server.getHost().toLowerCase(Locale.ROOT));
+        boolean local = LOCAL.contains(apiBaseUrl.getHost().toLowerCase(Locale.ROOT));
         if (source == null || "auto".equals(source)) {
             source = local ? "docker" : "provided";
         }
@@ -45,9 +45,10 @@ public final class BackendVersion {
             case "docker" -> {
                 if (!local) {
                     throw new IllegalArgumentException(
-                            "Для удалённого server передайте тег стенда через BACKEND_VERSION");
+                            "Для удалённого apiBaseUrl передайте тег стенда через BACKEND_VERSION"
+                    );
                 }
-                yield fromDocker(server, containers.get());
+                yield fromDocker(apiBaseUrl, containers.get());
             }
             case "provided" -> {
                 if (configured == null || configured.isBlank()) {
@@ -65,20 +66,23 @@ public final class BackendVersion {
         return version;
     }
 
-    private static String fromDocker(URI server, String output) {
-        int port = server
-                .getPort() == -1 ? ("https".equalsIgnoreCase(server.getScheme()) ? 443 : 80) : server
+    private static String fromDocker(URI apiBaseUrl, String output) {
+        int port = apiBaseUrl
+                .getPort() == -1 ? ("https".equalsIgnoreCase(apiBaseUrl.getScheme()) ? 443 : 80) : apiBaseUrl
                 .getPort();
         String binding = ":" + port + "->4111/tcp";
         var images = output.lines()
                 .map(line -> line.split("[|]", 2))
                 .filter(parts -> parts.length == 2 && Arrays.stream(parts[1].split(", "))
-                        .anyMatch(mapping -> mapping.endsWith(binding) && matchesHost(server.getHost(), mapping)))
+                        .anyMatch(mapping -> mapping.endsWith(binding)
+                                && matchesHost(apiBaseUrl.getHost(), mapping)
+                        )
+                )
                 .map(parts -> parts[0])
                 .toList();
         if (images.size() != 1 || !images.getFirst().startsWith(IMAGE)) {
             throw new IllegalStateException("Ожидался один работающий контейнер nobugsme/nbank на порту "
-                    + port + ". Проверьте docker ps и настройку server");
+                    + port + ". Проверьте docker ps и настройку apiBaseUrl");
         }
         return images.getFirst().substring(IMAGE.length());
     }

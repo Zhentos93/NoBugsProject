@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Properties;
 
 public class Config {
+    public static final String API_BASE_URL = "apiBaseUrl";
     public static final String ADMIN_USERNAME = "admin.username";
     public static final String ADMIN_PASSWORD = "admin.password";
 
@@ -24,17 +25,21 @@ public class Config {
     }
 
     public static String getProperty(String key) {
+        // ПРИОРИТЕТ 1 - это системное свойство apiBaseUrl =..
         String systemValue = System.getProperty(key);
         if (systemValue != null) {
             return systemValue;
         }
 
+        // ПРИОРИТЕТ 2 - это переменная окружения apiBaseUrl - APIBASEURL
+        // admin.username -> ADMIN_USERNAME
         String envKey = key.toUpperCase(Locale.ROOT).replace('.', '_');
         String envValue = System.getenv(envKey);
         if (envValue != null) {
             return envValue;
         }
 
+        // ПРИОРИТЕТ 3 - это config.properties
         return INSTANCE.properties.getProperty(key);
     }
 }
