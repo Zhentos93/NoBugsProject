@@ -10,23 +10,38 @@ import automated_testing_api_senior.specs.ResponseSpecs;
 
 import java.util.List;
 
+import static io.restassured.RestAssured.given;
+
 public class AdminSteps {
     public static CreateUserRequest createUser() {
         CreateUserRequest userRequest = RandomModelGenerator.generate(CreateUserRequest.class);
 
-        new ValidatedCrudRequester<CreateUserResponse>(
+        createUser(userRequest);
+        return userRequest;
+    }
+
+    public static CreateUserResponse createUser(CreateUserRequest userRequest) {
+        return new ValidatedCrudRequester<CreateUserResponse>(
                 RequestSpecs.adminSpec(),
                 Endpoint.ADMIN_USER,
-                ResponseSpecs.entityWasCreated())
+                ResponseSpecs.entityWasCreated()
+        )
                 .post(userRequest);
+    }
 
-        return userRequest;
+    public static void deleteUser(long id) {
+        given().spec(RequestSpecs.adminSpec().noFilters())
+                .delete(Endpoint.ADMIN_USER.getUrl() + "/{id}", id)
+                .then()
+                .spec(ResponseSpecs.requestReturnsOK());
     }
 
     public static List<CreateUserResponse> getAllUsers() {
         return new ValidatedCrudRequester<CreateUserResponse>(
                 RequestSpecs.adminSpec(),
                 Endpoint.ADMIN_USER,
-                ResponseSpecs.requestReturnsOK()).getAll(CreateUserResponse[].class);
+                ResponseSpecs.requestReturnsOK()
+        )
+                .getAll(CreateUserResponse[].class);
     }
 }

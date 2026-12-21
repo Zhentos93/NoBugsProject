@@ -22,12 +22,17 @@
         <rgxgen.version>3.1</rgxgen.version>
         <opentelemetry.version>1.67.0</opentelemetry.version>
         <guava.version>33.8.0-jre</guava.version>
+        <handlebars.version>4.5.2</handlebars.version>
         <allure-java-commons.version>3.2.0</allure-java-commons.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <wiremock.version>3.13.3</wiremock.version>
+        <asm.version>9.11.1</asm.version>
+        <json-smart.version>2.6.1</json-smart.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Source: https://mvnrepository.com/artifact/io.opentelemetry/opentelemetry-bom -->
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-bom</artifactId>
@@ -35,10 +40,31 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/com.google.guava/guava -->
             <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
+            </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/com.github.jknack/handlebars -->
+            <dependency>
+                <groupId>com.github.jknack</groupId>
+                <artifactId>handlebars</artifactId>
+                <version>${handlebars.version}</version>
+            </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/org.ow2.asm/asm-bom -->
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-bom</artifactId>
+                <version>${asm.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/net.minidev/json-smart -->
+            <dependency>
+                <groupId>net.minidev</groupId>
+                <artifactId>json-smart</artifactId>
+                <version>${json-smart.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -108,6 +134,12 @@
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
             <scope>runtime</scope>
+        </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/org.wiremock/wiremock-jetty12 -->
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock-jetty12</artifactId>
+            <version>${wiremock.version}</version>
         </dependency>
     </dependencies>
 </project>

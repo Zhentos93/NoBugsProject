@@ -5,11 +5,12 @@
 
 ## Как выбрать стенд
 
-| Практика                                               | `BACKEND_VERSION`        | Конфигурация                                                                       |
-|--------------------------------------------------------|--------------------------|------------------------------------------------------------------------------------|
-| 8 и 15                                                 | `with_deletion`          | [Основной файл](docker-compose.yml), пять сервисов                                 |
-| 21                                                     | `with_database_with_fix` | Основной файл и [дополнение для PostgreSQL](docker-compose.db.yml), шесть сервисов |
-| 21, воспроизведение ошибки чтения вложенных транзакций | `with_database`          | Те же два файла с исходным образом                                                 |
+| Практика                                               | `BACKEND_VERSION`                    | Конфигурация                                                                       |
+|--------------------------------------------------------|--------------------------------------|------------------------------------------------------------------------------------|
+| 8 и 15                                                 | `with_deletion`                      | [Основной файл](docker-compose.yml), пять сервисов                                 |
+| 21                                                     | `with_database_with_fix`             | Основной файл и [дополнение для PostgreSQL](docker-compose.db.yml), шесть сервисов |
+| 21, воспроизведение ошибки чтения вложенных транзакций | `with_database`                      | Те же два файла с исходным образом                                                 |
+| 22                                                     | `with_fraud_check_with_transfer_fix` | Основной файл, PostgreSQL и [настройки антифрода](docker-compose.fraud.yml)        |
 
 Чтобы переключить стенд и запустить тесты из IDEA, выполните только первую команду из блока нужной практики и дождитесь
 сообщения «Стенд готов». Значение `BACKEND_VERSION` действует только для этого запуска скрипта. В режиме `auto` JUnit
@@ -18,6 +19,44 @@
 [Скрипт запуска](restart_docker.sh) выбирает файлы по тегу. Без переменной он запускает `with_deletion`. Скрипт
 проверяет порты и образ, загружает сервисы и браузеры, пересоздаёт контейнеры выбранного режима и проверяет готовность.
 Перезапуск прерывает активные браузерные сессии. Логи Selenoid остаются в `infra/docker_compose/logs/`.
+
+## Практика 22 с WireMock
+
+```bash
+BACKEND_VERSION=with_fraud_check_with_transfer_fix bash infra/docker_compose/restart_docker.sh
+mvn -Dtest=TransferWithFraudCheckTest test
+```
+
+Запускайте Maven на хосте Docker. JUnit поднимает WireMock на порту 8089 на время теста. Для PostgreSQL используется
+отдельный том `fraud_data`. Не запускайте два процесса с одним портом WireMock.
+
+В API-тесте `@UserSession(value = 2, uiAuth = false)` создаёт двух пользователей без браузера.
+`@AccountSession({1, 1})` создаёт по счёту каждому. `@BalanceSession(user = 1, account = 1)`
+пополняет первый счёт отправителя. Нумерация начинается с единицы. Если указан только пользователь, пополняются все его
+счета. В UI сохранены вход через браузер и пополнение всех счетов по умолчанию. Расширения регистрируются в порядке
+пользователей, счетов и балансов. После теста расширение удаляет созданных пользователей со счетами даже при сбое
+подготовки.
+
+### Проверки перевода с антифродом
+
+В [TransferWithFraudCheckTest](../../src/test/java/automated_testing/practice_22_homework_MockTesting/TransferWithFraudCheckTest.java)
+каждый вариант проверяет единственный POST к антифроду, данные операции, ответ NBank и балансы обоих счетов.
+
+| Ответ WireMock                                                | Ожидание от NBank               |
+|---------------------------------------------------------------|---------------------------------|
+| `APPROVED` без флагов                                         | Перевод выполнен сразу          |
+| `BLOCKED`                                                     | Перевод заблокирован            |
+| `REVIEW_REQUIRED`, флаг ручной проверки или оба условия       | Статус `MANUAL_REVIEW_REQUIRED` |
+| `VERIFICATION_REQUIRED`, флаг верификации или оба условия     | Статус `VERIFICATION_REQUIRED`  |
+| Тайм-аут чтения, обрыв соединения, HTTP 201, 400, 500 или 503 | Статус `MANUAL_REVIEW_REQUIRED` |
+
+Для проверки флага отдельно антифрод возвращает `APPROVED` и один включённый флаг. Только безусловное одобрение должно
+менять балансы. На образе `with_fraud_check_with_transfer_fix`
+при `APPROVED` и `additionalVerificationRequired=true` банк проводит перевод. Тест сохраняет ожидание из задания.
+
+В [конфигурации антифрода](docker-compose.fraud.yml) лимит чтения по умолчанию для HTTP-клиента JDK в контейнере NBank
+составляет 3000 мс. WireMock задерживает одобрение на 6500 мс. После изменения настройки пересоздайте контейнер backend.
+При запуске без лимита банк может дождаться ответа и выполнить перевод.
 
 ## Практика 21 с PostgreSQL
 
@@ -73,10 +112,11 @@ mvn '-Dtest=automated_testing.practice_15_1_practice_UiTestsSenior.*Test,automat
 `server`. Docker CLI должен быть доступен в PATH процесса IDEA или Maven. Для локального адреса в режиме auto значения
 `BACKEND_VERSION` и `-Dbackend.version` на фильтр не влияют.
 
-При `with_deletion` выполняются Senior API и UI практик 8 и 15, при обоих DB-тегах — практика 21. JUnit пропускает
-несовместимые классы с причиной до предусловий. Если версия неизвестна, подходящего контейнера нет или их несколько,
-проверка версии завершается ошибкой. Тесты без `@APIVersion` не фильтруются. Путь `apiVersion` остаётся прежним. Для
-переключения запустите [restart_docker.sh](restart_docker.sh) с нужным тегом и начните новый прогон.
+При `with_deletion` выполняются Senior API и UI практик 8 и 15, при обоих DB-тегах — практика 21, при
+`with_fraud_check_with_transfer_fix` — практика 22. JUnit пропускает несовместимые классы с причиной до предусловий.
+Если версия неизвестна, подходящего контейнера нет или их несколько, проверка версии завершается ошибкой. Тесты без
+`@APIVersion` не фильтруются. Путь `apiVersion` остаётся прежним. Для переключения
+запустите [restart_docker.sh](restart_docker.sh) с нужным тегом и начните новый прогон.
 
 ## TeamCity
 
@@ -94,7 +134,7 @@ mvn '-Dtest=automated_testing.practice_15_1_practice_UiTestsSenior.*Test,automat
 set -eu
 image=$(docker compose -f infra/docker_compose/docker-compose.yml ps --status running --format '{{.Image}}' backend)
 case "$image" in
-  nobugsme/nbank:with_deletion|nobugsme/nbank:with_database|nobugsme/nbank:with_database_with_fix)
+  nobugsme/nbank:with_deletion|nobugsme/nbank:with_database|nobugsme/nbank:with_database_with_fix|nobugsme/nbank:with_fraud_check_with_transfer_fix)
     echo "${image#nobugsme/nbank:}" > backend-tag.txt ;;
   *) echo "Не удалось определить версию NBank" >&2; exit 1 ;;
 esac

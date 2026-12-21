@@ -1,9 +1,6 @@
 package automated_testing_api_senior.requests.steps;
 
-import automated_testing_api_senior.models.CreateAccountResponse;
-import automated_testing_api_senior.models.DepositRequest;
-import automated_testing_api_senior.models.TransferRequest;
-import automated_testing_api_senior.models.UserProfileResponse;
+import automated_testing_api_senior.models.*;
 import automated_testing_api_senior.requests.skelethon.Endpoint;
 import automated_testing_api_senior.requests.skelethon.requesters.CrudRequester;
 import automated_testing_api_senior.requests.skelethon.requesters.ValidatedCrudRequester;
@@ -12,14 +9,15 @@ import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 
 public class AccountSteps {
-    private AccountSteps() {
+    public AccountSteps() {
     }
 
     public static CreateAccountResponse createAccount(RequestSpecification userSpec) {
         return new ValidatedCrudRequester<CreateAccountResponse>(
                 userSpec,
                 Endpoint.ACCOUNTS,
-                ResponseSpecs.entityWasCreated())
+                ResponseSpecs.entityWasCreated()
+        )
                 .post();
     }
 
@@ -32,8 +30,14 @@ public class AccountSteps {
         new CrudRequester(
                 userSpec,
                 Endpoint.DEPOSIT,
-                ResponseSpecs.requestReturnsOK())
+                ResponseSpecs.requestReturnsOK()
+        )
                 .post(depositRequest);
+    }
+
+    public static void deposit(RequestSpecification userSpec, DepositAmountRequest request) {
+        new CrudRequester(userSpec, Endpoint.DEPOSIT, ResponseSpecs.requestReturnsOK())
+                .post(request);
     }
 
     public static void depositAll(RequestSpecification userSpec, long accountId, double[] depositAmounts) {
@@ -57,15 +61,26 @@ public class AccountSteps {
         new CrudRequester(
                 userSpec,
                 Endpoint.TRANSFER,
-                responseSpecification)
+                responseSpecification
+        )
                 .post(transferRequest);
+    }
+
+    public static TransferResponse transferWithFraudCheck(RequestSpecification userSpec, TransferRequest request) {
+        return new ValidatedCrudRequester<TransferResponse>(
+                userSpec,
+                Endpoint.TRANSFER_WITH_FRAUD_CHECK,
+                ResponseSpecs.requestReturnsOK()
+        )
+                .post(request);
     }
 
     public static CreateAccountResponse[] getAccounts(RequestSpecification userSpec) {
         return new CrudRequester(
                 userSpec,
                 Endpoint.CUSTOMER_ACCOUNTS,
-                ResponseSpecs.requestReturnsOK())
+                ResponseSpecs.requestReturnsOK()
+        )
                 .get()
                 .extract()
                 .as(CreateAccountResponse[].class);
@@ -75,7 +90,8 @@ public class AccountSteps {
         return new CrudRequester(
                 userSpec,
                 Endpoint.CUSTOMER_PROFILE,
-                ResponseSpecs.requestReturnsOK())
+                ResponseSpecs.requestReturnsOK()
+        )
                 .get()
                 .extract()
                 .as(UserProfileResponse.class);

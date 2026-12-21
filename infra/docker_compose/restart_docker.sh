@@ -7,9 +7,12 @@ COMPOSE=(docker compose --project-name "$PROJECT_NAME" --project-directory "$SCR
 BACKEND_VERSION="${BACKEND_VERSION:-with_deletion}"
 case "$BACKEND_VERSION" in
     with_deletion) ;;
-    with_database|with_database_with_fix)
+    with_database|with_database_with_fix|with_fraud_check_with_transfer_fix)
         export BACKEND_VERSION
         COMPOSE+=(-f "$SCRIPT_DIR/docker-compose.db.yml")
+        if [ "$BACKEND_VERSION" = with_fraud_check_with_transfer_fix ]; then
+            COMPOSE+=(-f "$SCRIPT_DIR/docker-compose.fraud.yml")
+        fi
         ;;
     *) echo "Неизвестный тег NBank: $BACKEND_VERSION" >&2; exit 1 ;;
 esac
