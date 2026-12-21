@@ -1,0 +1,25 @@
+# Общий код Senior API и Senior UI
+**
+!pom.xml
+!src/main/java/automated_testing_api_senior/**/*.java
+!src/main/java/automated_testing_ui_senior/**/*.java
+!src/main/java/common/**/*.java
+!src/main/resources/model-comparison.properties
+!src/test/resources/junit-platform.properties
+
+# Только четыре набора из профилей api и ui
+!src/test/java/automated_testing/practice_8_1_practice_ApiTestsSenior/**/*.java
+!src/test/java/automated_testing/practice_8_2_homework_ApiTestsSenior/**/*.java
+!src/test/java/automated_testing/practice_15_1_practice_UiTestsSenior/**/*.java
+!src/test/java/automated_testing/practice_15_2_homework_UiTestsSenior/**/*.java
+
+# Вспомогательные классы практик 21 и 22
+src/main/java/automated_testing_api_senior/dao
+src/main/java/automated_testing_api_senior/database
+src/main/java/automated_testing_api_senior/requests/steps/DataBaseSteps.java
+src/main/java/common/extensions/FraudCheckWireMockExtension.java
+src/main/java/automated_testing_api_senior/providers/FraudFailures.java
+src/main/java/automated_testing_api_senior/providers/FraudDecisions.java
+src/main/java/automated_testing_api_senior/assertions/FraudTransferAssertions.java
+src/main/java/common/annotations/FraudCheckMock.java
+!container-tests.sh

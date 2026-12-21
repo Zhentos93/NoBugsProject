@@ -20,7 +20,6 @@ import java.util.Map;
 public class RequestSpecs {
     public static final String AUTHORIZATION_HEADER = "Authorization";
 
-    private static final String SERVER_PROPERTY = "server";
     private static final String API_VERSION_PROPERTY = "apiVersion";
     private static final String BASIC_AUTH_PREFIX = "Basic ";
     private static final String BASIC_AUTH_CREDENTIALS_FORMAT = "%s:%s";
@@ -28,10 +27,9 @@ public class RequestSpecs {
     private static final CreateUserRequest ADMIN = CreateUserRequest.getAdmin();
     private static final String ADMIN_AUTH_HEADER = BASIC_AUTH_PREFIX + Base64
             .getEncoder()
-            .encodeToString(
-                    BASIC_AUTH_CREDENTIALS_FORMAT
-                            .formatted(ADMIN.getUsername(), ADMIN.getPassword())
-                            .getBytes(StandardCharsets.UTF_8)
+            .encodeToString(BASIC_AUTH_CREDENTIALS_FORMAT
+                    .formatted(ADMIN.getUsername(), ADMIN.getPassword())
+                    .getBytes(StandardCharsets.UTF_8)
             );
     private static final ThreadLocal<Map<String, String>> authHeaders = ThreadLocal.withInitial(
             () -> new HashMap<>(Map.of(ADMIN.getUsername(), ADMIN_AUTH_HEADER))
@@ -45,7 +43,7 @@ public class RequestSpecs {
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
                 .addFilters(List.of(new RequestLoggingFilter(), new ResponseLoggingFilter()))
-                .setBaseUri(Config.getProperty(SERVER_PROPERTY) + Config.getProperty(API_VERSION_PROPERTY));
+                .setBaseUri(Config.getProperty(Config.API_BASE_URL) + Config.getProperty(API_VERSION_PROPERTY));
     }
 
     public static RequestSpecification unAuthSpec() {

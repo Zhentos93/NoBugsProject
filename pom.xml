@@ -28,6 +28,8 @@
         <wiremock.version>3.13.3</wiremock.version>
         <asm.version>9.11.1</asm.version>
         <json-smart.version>2.6.1</json-smart.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <maven-surefire-report-plugin.version>3.7.0</maven-surefire-report-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -142,4 +144,56 @@
             <version>${wiremock.version}</version>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>api</id>
+            <build>
+                <plugins>
+                    <!-- Source: https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-plugin -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>${maven-surefire-plugin.version}</version>
+                        <configuration>
+                            <includes>
+                                <include>**/practice_8_1_practice_ApiTestsSenior/**/*Test.java</include>
+                                <include>**/practice_8_2_homework_ApiTestsSenior/**/*Test.java</include>
+                            </includes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>ui</id>
+            <build>
+                <plugins>
+                    <!-- Source: https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-plugin -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>${maven-surefire-plugin.version}</version>
+                        <configuration>
+                            <includes>
+                                <include>**/practice_15_1_practice_UiTestsSenior/**/*Test.java</include>
+                                <include>**/practice_15_2_homework_UiTestsSenior/**/*Test.java</include>
+                            </includes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+    <build>
+        <plugins>
+            <!-- Source: https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-report-plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>${maven-surefire-report-plugin.version}</version>
+            </plugin>
+        </plugins>
+    </build>
 </project>
