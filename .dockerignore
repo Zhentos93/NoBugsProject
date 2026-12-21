@@ -22,4 +22,4 @@ src/main/java/automated_testing_api_senior/providers/FraudFailures.java
 src/main/java/automated_testing_api_senior/providers/FraudDecisions.java
 src/main/java/automated_testing_api_senior/assertions/FraudTransferAssertions.java
 src/main/java/common/annotations/FraudCheckMock.java
-!container-tests.sh
+!infra/test_image/container-tests.sh

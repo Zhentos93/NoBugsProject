@@ -8,7 +8,7 @@ RUN mvn -B -ntp dependency:go-offline
 COPY . .
 # Исходный config.properties остаётся на хосте.
 ARG TEST_SETTINGS
-RUN printf '%s\n' "${TEST_SETTINGS:?Запустите сборку через run-tests.sh}" > src/main/resources/config.properties
+RUN printf '%s\n' "${TEST_SETTINGS:?Запустите сборку через run-tests-with-docker-compose.sh}" > src/main/resources/config.properties
 RUN mvn -B -ntp test-compile
 
 ARG TEST_PROFILE=api
@@ -19,4 +19,4 @@ ENV TEST_PROFILE=${TEST_PROFILE} \
     BACKEND_VERSION_SOURCE=provided \
     BACKEND_VERSION=with_deletion
 
-CMD ["bash", "container-tests.sh"]
+CMD ["bash", "infra/test_image/container-tests.sh"]

@@ -70,3 +70,4 @@ services:
 networks:
   nbank-network:
     name: nbank-network
+    external: ${NBANK_EXTERNAL_NETWORK:-false}
